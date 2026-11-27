@@ -1,0 +1,198 @@
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Симулятор майнинга</title><style>
+:root{--bg:#0b1120;--c:#1e293b;--b:#38bdf8;--g:#4ade80;--y:#fbbf24;--r:#f43f5e;--t:#e2e8f0;--m:#94a3b8;--l:#334155;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html,body{height:100%;margin:0}html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:inherit}
+body{background:var(--bg);color:var(--t);font:14px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden}
+#app{height:100%;max-width:560px;margin:auto;display:flex;flex-direction:column;gap:5px;padding:6px}
+.main{flex:1;min-height:0;overflow-y:auto}.pg{display:none}.pg.on{display:flex;flex-direction:column;gap:8px}
+h1{margin:0;font-size:18px;color:var(--b);text-shadow:0 0 12px #38bdf877;cursor:pointer;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+h2{margin:0 0 6px;font-size:14px;color:var(--b)}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.st{display:grid;grid-template-columns:repeat(4,1fr);gap:5px}.st div{background:var(--c);border:1px solid var(--l);border-radius:8px;padding:3px 6px;min-width:0}
+.st small{display:block;color:var(--m);font-size:10px;white-space:nowrap}.st b{font-size:13px;white-space:nowrap}
+.card{background:var(--c);border:1px solid var(--l);border-radius:12px;padding:8px}
+button{font:inherit;color:var(--t);background:var(--l);border:1px solid #475569;border-radius:8px;padding:6px 9px;cursor:pointer;touch-action:manipulation}
+button:hover:not(:disabled){border-color:var(--b)}button:disabled{opacity:.45;cursor:not-allowed}button:active:not(:disabled){transform:scale(.97)}
+button.on{border-color:var(--b);color:var(--b);background:#0f2a43}.w{width:100%;margin-bottom:6px}
+.bar{height:10px;background:#0f172a;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;width:0;background:var(--g);transition:width .3s,background .3s}
+#tb{background:linear-gradient(90deg,#0f172a 70.6%,#451a03 70.6% 82.4%,#4c0519 82.4%);height:8px}#sub{color:var(--m);font-size:11px}
+#wn{white-space:pre-line;color:var(--r);font-weight:700;animation:bl 1s infinite}#wn:empty{display:none}@keyframes bl{50%{opacity:.5}}
+nav,.sub{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}nav button{padding:7px 2px;font-size:12px}.sub{margin-bottom:8px}.sub button{padding:5px 2px;font-size:12px}
+.it{display:grid;grid-template-columns:1fr auto;gap:3px 8px;align-items:center;padding:7px;margin-bottom:6px;background:#172033;border:1px solid var(--l);border-radius:9px}
+.it>button{grid-column:2;grid-row:1/3}.it small{color:var(--m)}.it .bar,.it .acts{grid-column:1/3}
+.acts{display:flex;gap:6px}.acts button{flex:1;padding:6px 4px;font-size:12px}
+.gold{border-color:var(--y);box-shadow:0 0 10px #fbbf2455}.gold b{color:var(--y)}
+.n{background:var(--b);color:var(--bg);border-radius:10px;padding:0 7px;font-size:12px;font-weight:700}
+.th{height:24px;vertical-align:middle;margin-right:4px;border-radius:4px}.hd{height:20px;vertical-align:middle;margin-right:6px}
+#log{max-height:110px;overflow:auto;font-size:12px}#log div{padding:2px 0;border-bottom:1px solid var(--l)}#log .r{color:var(--r);font-weight:700}#log .g{color:var(--g)}#nw{color:var(--y);font-size:12px;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#nw:empty{display:none}#nl div{padding:3px 0;border-bottom:1px solid var(--l);font-size:12px}#nl small,.card>small{color:var(--m)}
+.cd{position:relative;width:min(100%,360px);margin:0 auto;padding:8px;cursor:pointer;touch-action:manipulation;user-select:none;-webkit-user-select:none;border:1px solid var(--b);border-radius:14px;background:radial-gradient(#0e2a4a,#0b1120 75%);box-shadow:0 0 18px #38bdf855}
+.cd:active{transform:scale(.98)}.cd svg,.cd img{display:block;width:100%;height:auto;pointer-events:none}
+#hx{position:absolute;left:0;right:0;bottom:9px;text-align:center;font:11px ui-monospace,Menlo,Consolas,monospace;color:var(--g);text-shadow:0 0 6px var(--g);pointer-events:none}
+.fan{animation:sp var(--sp,3s) linear infinite}@keyframes sp{to{transform:rotate(360deg)}}
+.pp{position:absolute;color:var(--y);font-weight:700;pointer-events:none;text-shadow:0 0 6px #000;animation:up .8s forwards}@keyframes up{to{transform:translateY(-50px);opacity:0}}
+.ov{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;z-index:9}.ov.on{display:flex}
+.box{background:var(--c);border:1px solid var(--y);border-radius:14px;padding:16px;width:min(360px,100%);display:flex;flex-direction:column;gap:8px;max-height:100%;overflow:auto}
+input{font:inherit;font-size:16px;background:#0f172a;color:var(--t);border:1px solid var(--b);border-radius:8px;padding:10px}
+nav{grid-template-columns:repeat(5,1fr)}nav button{font-size:11px;padding:7px 1px}#lb div{display:flex;justify-content:space-between;gap:8px;padding:4px 0;border-bottom:1px solid var(--l);font-size:13px}#lb .me{color:var(--y)}.cr{text-align:center;color:var(--m);font-size:11px;padding:4px}</style></head><body>
+<div id=app>
+<div class=row><h1 id=ti>⛏️ Симулятор майнинга</h1><button id=mu></button></div>
+<div class=st><div><small>💰 Баланс</small><b id=bal></b></div><div><small>₿ Хранилище</small><b id=bt></b></div><div><small>⛏️ Добыча/с</small><b id=inc></b></div><div><small>🌡️ Температура</small><b id=tp></b></div></div>
+<div class=bar id=tb><i id=tf></i></div><div id=sub></div><div id=wn></div><div id=nw></div>
+<div class=main>
+<div class="pg on" data-g=m data-t=a>
+<div id=mine class=cd><div id=ci><svg viewBox="0 0 300 140"><defs><g id=fb><circle r=38 fill=#0b1220 stroke=#475569 stroke-width=3 /><g fill=#38bdf8 opacity=.85><ellipse cy=-19 rx=8 ry=17 /><ellipse cy=-19 rx=8 ry=17 transform=rotate(72) /><ellipse cy=-19 rx=8 ry=17 transform=rotate(144) /><ellipse cy=-19 rx=8 ry=17 transform=rotate(216) /><ellipse cy=-19 rx=8 ry=17 transform=rotate(288) /></g><circle r=6 fill=#94a3b8 /></g></defs><rect x=4 y=6 width=292 height=108 rx=10 fill=#111827 stroke=#38bdf8 stroke-width=2 /><rect x=14 y=16 width=272 height=88 rx=8 fill=#0f172a /><g transform="translate(88 60)"><g class=fan><use href=#fb /></g></g><g transform="translate(212 60)"><g class=fan><use href=#fb /></g></g><rect x=40 y=114 width=220 height=8 fill=#fbbf24 opacity=.8 /></svg></div><div id=hx></div></div>
+<div id=cv style="text-align:center;color:var(--y);font-weight:700"></div>
+<button id=blow>💨 Продуть ферму (−4°C)</button>
+<div class=card><h2>🚀 Улучшения</h2><button class=w id=uc></button><button class=w id=uo></button><button class=w id=ur></button></div>
+<div class=card><h2>📜 События</h2><div id=log></div></div>
+<button id=rs>🗑️ Сбросить прогресс</button><div class=cr>⛏️ Главный разработчик: <b>MrNertel</b><br>🧪 Тестеры: <b>Kllay</b> и <b>MrMango</b></div></div>
+<div class=pg data-g=m data-t=b><div class=card><b id=rn></b><div id=dl></div></div><div class=card><h2>🖥️ Ваша ферма</h2><div id=farm></div></div></div>
+<div class=pg data-g=m data-t=c><div class=card><h2>❄️ Магазин охлаждения</h2><div id=cs></div></div></div>
+<div class=pg data-g=m data-t=d><div class=sub><button class=on data-g=i data-t=s>🛒 DMS</button><button data-g=i data-t=r>🏠 Дом</button><button data-g=i data-t=x>₿ Биржа</button><button data-g=i data-t=h>📞 Мастер</button></div>
+<div class="pg on" data-g=i data-t=s><div class=card><h2>📶 Скорость интернета</h2><div id=ii></div><button class=w id=iu style="margin-top:6px"></button><button class=w id=iv></button></div><div class=card><h2 data-p=dms>🛒 DMS · обновление через <span id=nx></span></h2><div id=ds></div></div></div>
+<div class=pg data-g=i data-t=r><div class=card><h2 data-p=room>🏠 Помещение</h2><div id=ri></div><button class=w id=ru style="margin-top:6px"></button></div><div class=card><h2>🧾 Счета</h2><div id=bl></div></div></div>
+<div class=pg data-g=i data-t=x><div class=card><h2>₿ Биржа</h2><div id=bp></div><div class=acts style="margin-top:6px"><button data-x=b25>Купить 25%</button><button data-x=b100>Купить всё</button></div><div class=acts style="margin-top:6px"><button data-x=s25>Продать 25%</button><button data-x=s100>Продать всё</button></div></div><div class=card><h2>📰 Новости рынка</h2><small>Читайте новости: покупайте ₿ до роста, продавайте до падения. Цена реагирует не сразу и не всегда по новости. Комиссия 1% + проскальзывание на крупных суммах.</small><div id=nl></div></div></div>
+<div class=pg data-g=i data-t=h><div class=card><h2 data-p=master>📞 Мастер на связи</h2><small>Ремонт: 100% за 5 мин · протирка: +5% сразу</small><div id=ms style="margin-top:6px"></div></div></div>
+</div><div class=pg data-g=m data-t=e><div class=card><h2>🏆 Таблица лидеров</h2><small id=lbs></small><div class=acts style="margin:6px 0"><input id=nm maxlength=16 placeholder="Ваш ник" style="flex:2;min-width:0"><button id=nb>💾 Ник</button></div><div id=lb></div></div><div class=card><div class=cr>⛏️ Главный разработчик: <b>MrNertel</b><br>🧪 Тестеры: <b>Kllay</b> и <b>MrMango</b></div></div></div></div>
+<nav><button class=on data-g=m data-t=a>⛏️<br>Майнинг</button><button data-g=m data-t=b>🖥️<br>Ферма</button><button data-g=m data-t=c>❄️<br>Охлаждение</button><button data-g=m data-t=d>🌐<br>Интернет</button><button data-g=m data-t=e>🏆<br>Рейтинг</button></nav>
+</div>
+<div class=ov id=pw><div class=box><b>🔐 Введите код</b><input id=pi autocomplete=off autocapitalize=off autocorrect=off spellcheck=false><button id=px>Закрыть</button></div></div>
+<div class=ov id=dv><div class=box><b style="color:var(--y)">🛠️ Dev Menu (God Mode)</b>
+<button data-d=m1>💵 +$1M</button><button data-d=m2>💰 +$10B</button><button data-d=cool>❄️ Остудить до 20°C</button><button data-d=god id=dg></button><button data-d=fix>🔧 Восстановить все карты на 100% / завершить ремонт</button><button data-d=all>➕ По 1 каждой видеокарте</button><button data-d=dlv>📦 Доставить заказы сейчас</button><button data-d=rm>🏠 Следующее помещение</button><button data-d=x>✖ Закрыть</button></div></div>
+<script>
+const $=i=>document.getElementById(i),Q=s=>[...document.querySelectorAll(s)],now=Date.now,YF=.04,YA=.009,M0=15e3,xf=m=>.01+Math.min(.5,m/2e10);
+const IMG={card:"",dms:"",room:"",master:"",x:{}};/* КАРТИНКИ (URL или data:): card — карта для клика; dms/room/master — иконки разделов; x — по названию, напр. x:{"RTX 5090":"data:image/png;base64,..."} */
+const N="GT 210,GT 610,GT 710,GT 730,GT 1030,GTX 650,GTX 750,GTX 750 Ti,RX 550,RX 570,RX 580,GTX 1050,GTX 1050 Ti,GTX 1060,GTX 1070,GTX 1070 Ti,GTX 1080,GTX 1080 Ti,GTX 1650,GTX 1660 Ti,RTX 2060,RTX 2070,RTX 2080,RTX 2080 Ti,RTX 3050,RTX 3060,RTX 3060 Ti,RTX 3070,RTX 3070 Ti,RTX 3080,RTX 3080 Ti,RTX 3090,RTX 3090 Ti,RTX 4050,RTX 4060,RTX 4060 Ti,RTX 4070,RTX 4070 Ti,RTX 4080,RTX 4080 Ti,RTX 4090,RTX 5070,RTX 5080,RTX 5090,NVIDIA RTX 6000 Ada".split(","),gd=(n,x)=>({n,p:Math.round(15*1.5**x),i:+(4*1.36**x).toFixed(1),h:+(.04*1.13**x).toFixed(2),s:1,d:6e4}),X=N.map(gd);
+[["RX 6600 XT",20.6],["RTX 5060",35.4],["RX 9060 XT",36.1],["RTX 5060 Ti",36.3]].forEach(a=>X.push(gd(a[0],a[1])));
+[["Antminer S9",2e7,25,11],["Antminer S19",1.2e8,130,20],["Antminer S21",8e8,600,34]].forEach(a=>X.push({n:a[0],p:a[1],b:a[2],h:a[3],s:2,d:12e4,a:1}));
+const R=[{n:"Базовое помещение",s:10,p:0},{n:"Гараж",s:20,p:5e4},{n:"Подвал",s:40,p:3e6},{n:"Склад",s:80,p:2e8},{n:"Ангар",s:160,p:1e10},{n:"Дата-центр",s:400,p:5e11}];
+const C=[{n:"Офисный кулер 80мм",e:"🌀",p:60,c:.15},{n:"Башенный кулер RGB",e:"🌈",p:1500,c:1},{n:"Серверный Delta 6000 RPM",e:"🛩️",p:4e4,c:5},{n:"СЖО 120мм",e:"💧",p:1.2e6,c:25},{n:"Кастом СЖО 360мм Медь",e:"🟠",p:5e7,c:120},{n:"Крио-чиллер",e:"🧊",p:2e9,c:600}],SF=["","K","M","B","T","Qa","Qi","Sx","Sp"];
+const TT=["3G · 1 Мбит/с","ADSL · 8 Мбит/с","Оптика · 100 Мбит/с","Оптика · 500 Мбит/с","Гигабит · 1 Гбит/с","10 Гбит/с","40 Гбит/с","100 Гбит/с","Магистраль · 400 Гбит/с","Космос · 1 Тбит/с"],fb=n=>n>=100?fn(n):n>=1?n.toFixed(3):n>0?n.toFixed(6):"0",
+NW=[["🚗 Tesla снова принимает биткоин к оплате",9],["📈 ETF на биткоин одобрен регулятором",14],["🏛️ Страна добавила BTC в госрезервы",18],["🏢 Корпорация скупила ₿ на $2 млрд",8],["🏦 Крупный банк открыл торговлю BTC",7],["🚀 Биткоин обновил максимум месяца",11],["🛑 Китай снова запретил майнинг",-15],["🕵️ Хакеры взломали биржу: украдены тысячи ₿",-18],["⚖️ ЦБ ужесточает правила для криптовалют",-10],["🐋 Кит выбросил на рынок 10 000 ₿",-12],["🐦 Маск высмеял биткоин в твиттере",-7],["🔎 Власти начали проверку майнеров",-9]];
+const f=n=>{if(!Number.isFinite(n)||Number.isNaN(n))return"MAX";if(n<1e3)return"$"+ +n.toFixed(n<10?2:n<100?1:0);const i=Math.min(Math.floor(Math.log10(n)/3),8);return"$"+(n/10**(3*i)).toFixed(2)+SF[i]};
+const fn=n=>{if(!Number.isFinite(n)||Number.isNaN(n))return"MAX";if(n<1e3)return""+ +n.toFixed(n<10?2:n<100?1:0);const i=Math.min(Math.floor(Math.log10(n)/3),8);return(n/10**(3*i)).toFixed(2)+SF[i]};
+const ns=()=>({b:0,btc:0,bp:6e4,t:20,cl:0,oc:0,rm:0,g:{},q:{},k:Array(6).fill(0),dl:[],bt:0,god:0,mu:0,ni:0,vp:0,ram:0,od:0,nv:0,mb:0,nl:[],nt:now()+6e3,lt:now()}),mk=()=>({n:0,rn:0,c:100,r:0,o:0,s:0});
+let S=ns(),AC,HM,SA,DB,UID,SH={b:{}},su,LB=[],aw=0,bz=0,lp=0,ls=-1,hw=0,ow=0,cc=0,ct=0,rt=0,cw=-1,hs=0,HR=0,pt=0,pp=6e4,hv="0".repeat(30);
+try{const d=JSON.parse(localStorage.getItem("mm1"));if(d&&d.g)S={...S,...d}}catch(e){}
+S.lt=now();S.nt=now()+6e3;S.nv=+S.nv||0;S.mb=+S.mb||0;S.ni=Math.min(S.ni|0,TT.length-1);S.vp=Math.min(S.vp|0,3);S.ram=Math.min(S.ram|0,6);S.od=+S.od||0;if(!Array.isArray(S.nl))S.nl=[];if(!Array.isArray(S.dl))S.dl=[];if(!(S.bp>0))S.bp=6e4;S.rm=Math.min(S.rm|0,R.length-1);S.dl=S.dl.filter(d=>d&&X[d.i]);
+for(const i in S.g){if(X[i])S.g[i]={...mk(),...S.g[i]};else delete S.g[i]}
+const sv=()=>{try{localStorage.setItem("mm1",JSON.stringify(S))}catch(e){}};
+function snd(a,d=.1,t="square",v=.05,b){if(S.mu)return;try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();const go=()=>{const o=AC.createOscillator(),g=AC.createGain(),T=AC.currentTime;o.type=t;o.frequency.setValueAtTime(a,T);if(b)o.frequency.exponentialRampToValueAtTime(b,T+d);g.gain.setValueAtTime(v,T);g.gain.exponentialRampToValueAtTime(.001,T+d);o.connect(g);g.connect(AC.destination);o.start(T);o.stop(T+d+.02)},u=navigator.userActivation;if(AC.state=="running")go();else if(!u||u.isActive)AC.resume().then(go).catch(()=>{})}catch(e){}}
+function tap(){snd(320+Math.random()*90,.15,"sine",.45,90);snd(1100+Math.random()*600,.08,"triangle",.3,400)}
+const seq=(a,t="sine",v=.07)=>a.forEach((x,i)=>i?setTimeout(()=>snd(x,.15,t,v),i*110):snd(x,.15,t,v)),SIL="data:audio/wav;base64,UklGRl4RAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YToRAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
+function hum(){if(!AC||AC.state!="running")return;if(!HM){const o=AC.createOscillator(),g=AC.createGain(),l=AC.createBiquadFilter();o.type="sawtooth";l.frequency.value=180;o.connect(l);l.connect(g);g.connect(AC.destination);g.gain.value=0;o.start();HM={o,g}}
+const v=S.mu||!HR||document.hidden?0:Math.min(.035,.008+Math.log10(1+HR)*.004),T=AC.currentTime;HM.g.gain.setTargetAtTime(v,T,.3);HM.o.frequency.setTargetAtTime(48+S.t*.9+Math.min(30,Math.log10(1+HR)*6),T,.3)}
+function unlock(){try{AC=AC||new(window.AudioContext||window.webkitAudioContext)();if(AC.state!="running")AC.resume().catch(()=>{});if(!S.mu&&!SA){SA=new Audio(SIL);SA.loop=true;SA.play().catch(()=>{SA=0})}}catch(e){}}
+["pointerdown","pointerup","touchstart","touchend","click","keydown"].forEach(e=>addEventListener(e,unlock,{passive:true,capture:true}));
+const sp=i=>Math.ceil(X[i].p*1.17**Math.max(0,(S.q[i]||0)-1)*.5),ic=()=>Math.round(800*6**S.ni),vc=()=>Math.round(3e3*8**S.vp),rc=()=>Math.round(1500*6**S.ram),gp=i=>Math.ceil(X[i].p*1.17**(S.q[i]||0)),cpz=j=>Math.ceil(C[j].p*1.17**S.k[j]),ck=()=>2.2**S.cl,clc=()=>Math.round(60*4**S.cl),occ=()=>Math.round(2500*5**S.oc),wc=i=>Math.ceil(X[i].p*.01*(S.g[i].n||1)),mc=i=>Math.ceil(X[i].p*.5*(S.g[i].n||1)),mm=ms=>{const s=Math.max(0,Math.ceil(ms/1e3));return(s/60|0)+":"+String(s%60).padStart(2,"0")};
+const VP=["Нет","VPN Lite","VPN Pro","VPN Max"],RM=["2 ГБ","4 ГБ","8 ГБ","16 ГБ","32 ГБ","64 ГБ","128 ГБ"],cap=()=>R[S.rm].s,used=()=>{let u=0;for(const i in S.g)u+=(S.g[i].n+S.g[i].rn)*X[i].s;S.dl.forEach(d=>u+=X[d.i].s);return u},free=()=>cap()-used(),sg=v=>(v<0?"−":"")+f(Math.abs(v)),im=n=>IMG.x[n]?'<img class=th src="'+IMG.x[n]+'" alt="">':"";
+const rnd=a=>()=>{a=a+1831565813|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),SB=i=>X[i].a?1+(rnd(cw*131+i*17+7)()*3|0):i==44?1:Math.max(1,Math.round(9-i/5+rnd(cw*131+i*17+7)()*4)),SL=i=>SB(i)-((DB?SH.b:S.sb||{})[i]||0),sc=()=>{let v=S.b+S.btc*S.bp;for(const i in S.g)v+=sp(i)*(S.g[i].n+S.g[i].rn);return Number.isFinite(v)?v:0};
+function ssub(){if(!DB)return;su&&su();SH={b:{}};su=DB.doc("shop/w"+cw).onSnapshot(s=>{SH={b:(s.exists&&s.data().b)||{}};upd()},()=>{})}
+async function claim(i){if(!DB){if(SL(i)<1)return 0;S.sb[i]=(S.sb[i]||0)+1;return 1}
+const r=DB.doc("shop/w"+cw);for(let k=0;k<4;k++){const a=await r.acquire({holder:UID,ttlMs:3e3});if(!a.acquired){await new Promise(z=>setTimeout(z,300+Math.random()*400));continue}
+const s=await r.get(),b=(s.exists&&s.data().b)||{};if(SB(i)-(b[i]||0)<1)return 0;const n={b:{[i]:(b[i]||0)+1}};s.exists?await r.update(n):await r.set(n);return 1}return -1}
+async function lbp(f){const t=now();if(!DB||!UID||S.dv||!S.nm||(!f&&t-lp<6e4))return;const v=sc();if(v===ls&&!f)return;lp=t;ls=v;try{await DB.doc("lb/"+UID).set({n:S.nm,s:v,t})}catch(e){}}
+function rlb(){$("lbs").textContent=!DB?"📡 Офлайн — таблица и общий склад работают в опубликованной версии (нужен вход)":S.dv?"🛠️ Использовалось Dev Menu — прогресс не записывается (сбросьте прогресс, чтобы вернуться в таблицу)":S.nm?"✅ Результат обновляется сам: деньги + ₿ + оборудование":"✏️ Введите ник, чтобы попасть в таблицу";
+$("lb").innerHTML=LB.map((r,k)=>`<div class="${r.id==UID?"me":""}"><span>${["🥇","🥈","🥉"][k]||k+1+"."} ${esc(r.n)}</span><b>${f(+r.s)}</b></div>`).join("")||"<small>Пока никого — будьте первым!</small>"}
+function L(m,c=""){const l=$("log"),d=document.createElement("div");d.className=c;d.textContent=new Date().toTimeString().slice(0,5)+" "+m;l.prepend(d);while(l.children.length>25)l.lastChild.remove()}
+function calc(){const T=now(),oi=(1+.3*S.oc)*(1+.4*S.ni)*(1+.2*S.vp)*(1+.25*S.ram),oh=1+.15*S.oc,th=S.t>=80?.5:1,ou=S.od>T,df=(1+(S.mb||0)/M0)**-.5;let inc=0,bt=0,hr=0,ht=0,cl=0,lt=0;
+for(const i in S.g){const g=S.g[i],c=X[i];if(!g.n)continue;const e=.5+.5*g.c/100,m=e*(g.o>T?1.15:1)*oi*th;
+if(c.a){bt+=g.n*c.b*YA*m*df;lt+=g.n*c.b*YA*6e4*.6*oh*df;hr+=g.n*c.b*e*.5}else{bt+=g.n*c.i/6e4*YF*m*df;lt+=g.n*c.i*YF*.45*oh*df;hr+=g.n*c.i*e*.4}
+ht+=g.n*c.h*oh*(1+.5*(1-g.c/100))}
+S.k.forEach((k,j)=>cl+=k*C[j].c);return{inc,ou,df,bt:ou?0:bt,hr:ou?0:hr,lt,ib:.04*8**S.rm,net:S.god?-5:ht-cl}}
+function burn(i,m){const a=Object.keys(S.g).filter(k=>S.g[k].n>0);if(!a.length)return;
+if(i==null){const w=a.map(k=>S.g[k].n*(1+k*.08));let r=Math.random()*w.reduce((x,y)=>x+y),k=0;while(k<a.length-1&&r>w[k])r-=w[k++];i=a[k]}
+const g=S.g[i];g.n--;if(!g.n&&!g.rn)delete S.g[i];else if(g.n)g.c=Math.min(100,g.c*(g.n+1)/g.n);
+L("🔥 "+(m||"ПЕРЕГРЕВ")+"! Сгорела "+X[i].n+"!","r");snd(420,.9,"sawtooth",.35,35);seq([300,200,120],"square",.3);S.q[i]=Math.max(0,(S.q[i]||0)-1);bf()}
+function bf(){const k=Object.keys(S.g),r=i=>{const g=S.g[i],c=X[i];return`${im(c.n)}${c.a?"📟":"🖥️"} ${c.n} <span class=n>x${g.n+(g.rn?" (+"+g.rn+" 🔧)":"")}</span>`};
+$("farm").innerHTML=k.map(i=>`<div class="it${i==44?" gold":""}" data-i="${i}"><b>${r(i)}</b><button data-s="${i}"></button><small class=cs></small><div class=bar><i></i></div></div>`).join("")||"<small>Пусто — купите оборудование в «Интернет»</small>";
+$("ms").innerHTML=k.map(i=>`<div class=it data-i="${i}"><b>${r(i)}</b><small class=cs></small><div class=acts><button></button><button></button></div></div>`).join("")||"<small>Нет оборудования</small>"}
+function bd(){if(S.sw!==cw){S.sw=cw;S.sb={}}ssub();const r=rnd(cw*7919+13),a=[],s=[];while(a.length<8){const i=a.length<2?r()*10|0:r()*49|0;if(!a.includes(i))a.push(i)}
+while(s.length<2){const i=49+(r()*3|0);if(!s.includes(i))s.push(i)}
+a.sort((x,y)=>X[x].p-X[y].p);
+$("ds").innerHTML=a.concat(s).map(i=>{const c=X[i];return`<div class="it${i==44?" gold":""}"><b>${im(c.n)}${c.a?"📟":"🎮"} ${c.n}</b><button data-i="${i}"></button><small>${c.a?"₿"+fb(c.b*YA)+"/с · 🔥 +"+c.h+"°/с · 2 слота · 🚚 2 мин · ⚠️ риск возгорания":"₿"+fb(c.i*YF/6e4)+"/с · 🔥 +"+c.h+"°/с · 🚚 1 мин"}<span class=sk></span></small></div>`}).join("")}
+function upd(x=calc()){const t=S.t,T=now(),fr=free(),nt=x.inc-x.lt-x.ib,nx=R[S.rm+1];HR=x.hr;
+$("bal").textContent=f(S.b);$("bt").textContent="₿"+fb(S.btc);$("inc").textContent="₿"+fb(x.bt);$("tp").textContent=t.toFixed(1)+"°C";
+$("sub").textContent="⚡"+fn(x.hr)+" MH/s · ₿+"+fb(x.bt)+"/с · 🌡️"+(x.net>0?"+":"−")+fn(Math.abs(x.net))+"°/с · 🧾−"+f(x.lt+x.ib)+"/с";
+$("tf").style.width=(t-20)/.85+"%";$("tf").style.background=t>=80?"var(--r)":t>=60?"var(--y)":"var(--g)";
+$("wn").textContent=t>=90&&!S.god?"☠️ КРИТИЧНО! Карта сгорит через "+Math.ceil(30-S.bt)+" с":t>=80?"🔥 ТРОТТЛИНГ! Доход −50%":"";
+if(x.ou)$("wn").textContent="🌐 Нет интернета! Майнинг остановлен: "+Math.ceil((S.od-T)/1e3)+" с"+($("wn").textContent?"\n"+$("wn").textContent:"");$("cv").textContent="⛏️ Клик: +"+f(ck());
+$("uc").textContent="⚡ Клик ×2.2 (ур. "+S.cl+") — "+f(clc());$("uc").disabled=!Number.isFinite(clc())||S.b<clc();
+$("uo").textContent="🚀 Разгон +30% доход / +15% тепло (ур. "+S.oc+") — "+f(occ());$("uo").disabled=!Number.isFinite(occ())||S.b<occ();
+Q("#ds button").forEach(b=>{const i=b.dataset.i,p=gp(i),k=SL(i);b.textContent=k<1?"❌ Раскуплено":fr<X[i].s?"🚫 Нет места":f(p);b.disabled=k<1||!Number.isFinite(p)||S.b<p||fr<X[i].s;b.parentNode.querySelector(".sk").textContent=" · 📦 "+Math.max(0,k)+" шт."});
+Q("#cs button").forEach(b=>{const j=b.dataset.j,p=cpz(j);b.textContent=f(p);b.disabled=!Number.isFinite(p)||S.b<p;$("k"+j).textContent="x"+S.k[j]});
+Q("#farm .it,#ms .it").forEach(e=>{const i=e.dataset.i,g=S.g[i];if(!g)return;const r=g.r>T&&g.rn>0,bi=e.querySelector(".bar i"),[w,m]=e.querySelectorAll("button"),sb=e.querySelector("[data-s]");if(sb){sb.textContent="💸 +"+f(sp(i));sb.disabled=!g.n}
+if(bi){bi.style.width=(g.n?g.c:100)+"%";bi.style.background=!g.n||g.c>60?"var(--g)":g.c>30?"var(--y)":"var(--r)"}
+e.querySelector(".cs").textContent=(g.n?"Состояние "+Math.round(g.c)+"%"+(g.o>T?" ✨+15%":""):"")+(r?(g.n?" · ":"")+"🔧 У мастера ("+g.rn+" шт.) "+mm(g.r-T):"");
+if(w&&m){w.textContent="🧽 Протереть +5% "+f(wc(i));w.disabled=!g.n||g.c>99||S.b<wc(i);m.textContent="🔧 До 100% · 5 мин "+f(mc(i));m.disabled=!g.n||r||S.b<mc(i)}});
+$("rn").textContent="🏠 "+R[S.rm].n+" · слоты "+used()+"/"+cap();$("ri").textContent=$("rn").textContent;
+$("ru").textContent=nx?"⬆️ "+nx.n+" ("+nx.s+" слотов) — "+f(nx.p):"✅ Максимальное помещение";$("ru").disabled=!nx||S.b<nx.p;
+const nn=TT[S.ni+1];$("ii").innerHTML="📶 <b>"+TT[S.ni]+"</b> · VPN: "+VP[S.vp]+"<br><small>Добыча ×"+((1+.4*S.ni)*(1+.2*S.vp)).toFixed(2)+" от интернета</small>";$("iu").textContent=nn?"⬆️ "+nn+" (+40% к добыче) — "+f(ic()):"✅ Максимальная скорость";$("iu").disabled=!nn||S.b<ic();$("iv").textContent=S.vp<3?"🔒 "+VP[S.vp+1]+" (+20% к интернету) — "+f(vc()):"✅ VPN: максимум";$("iv").disabled=S.vp>=3||S.b<vc();$("ur").textContent=S.ram<6?"🧠 ОЗУ "+RM[S.ram]+" → "+RM[S.ram+1]+" (+25% к добыче) — "+f(rc()):"✅ ОЗУ: максимум ("+RM[6]+")";$("ur").disabled=S.ram>=6||S.b<rc();
+$("dl").innerHTML=S.dl.map(d=>"📦 "+X[d.i].n+" — "+mm(d.at-T)).join("<br>")||"<small>Нет заказов в пути</small>";
+$("nx").textContent=mm(6e5-T%6e5);$("bl").innerHTML="🌐 Интернет: −"+f(x.ib)+"/с<br>💡 Электричество: −"+f(x.lt)+"/с<br>📉 Сложность сети: ×"+(1/x.df).toFixed(2)+"<br><small>Не хватает $ — ₿ продаётся автоматически</small>";
+$("bp").innerHTML="₿ 1 = <b>"+f(S.bp)+"</b> "+(S.bp>=pp?"▲":"▼")+"<br>В хранилище: ₿"+fb(S.btc)+" ≈ "+f(S.btc*S.bp);
+$("dg").textContent="♾️ Бессмертное охлаждение: "+(S.god?"ВКЛ":"ВЫКЛ");$("mu").textContent=S.mu?"🔇":"🔊"}
+function nr(){$("nl").innerHTML=S.nl.map(n=>"<div><small>"+n[0]+"</small> "+n[1]+"</div>").join("")||"<small>Пока тишина…</small>";$("nw").textContent=S.nl[0]?"📰 "+S.nl[0][1]:""}
+function ne(){const o=Math.random()<.05,n=o?["🌐 Власти отключили интернет в регионе — майнинг остановлен",0]:NW[Math.random()*NW.length|0];if(o)S.od=now()+3e4+Math.random()*3e4;S.nv=(S.nv||0)+Math.log(1+(Math.random()<.65?1:-.6)*n[1]*(.6+Math.random()*.8)/100);S.nt=now()+2e4+Math.random()*2e4;S.nl.unshift([new Date().toTimeString().slice(0,5),n[0]]);S.nl.length=Math.min(S.nl.length,6);seq(o?[]:n[1]>0?[988,1319]:[600,450],"triangle",n[1]<0?.2:.07);nr();sv()}
+function tick(){const t=now(),dt=Math.min((t-S.lt)/1e3,2);S.lt=t;
+for(const i in S.g){const g=S.g[i];if(g.r&&g.r<=t){const rn=g.rn||g.n;g.c=rn?(g.c*g.n+100*rn)/(g.n+rn):100;g.n+=rn;g.rn=0;g.r=0;g.o=t+3e5;g.s=1;L("🔧 "+X[i].n+" x"+rn+" вернулась от мастера: 100% и +15% к доходу","g");seq([523,659,784]);bf()}if(g.s&&g.o<=t)g.s=0}
+const D=S.dl.filter(d=>d.at<=t);if(D.length){S.dl=S.dl.filter(d=>d.at>t);D.forEach(d=>{const g=S.g[d.i]||(S.g[d.i]=mk());g.c=(g.c*g.n+100)/(g.n+1);if(g.o>t)g.o=t+(g.o-t)*g.n/(g.n+1);g.n++;L("📦 Доставлено: "+X[d.i].n,"g")});seq([520,780,1040]);bf();sv()}
+const W=Math.floor(t/6e5);if(W!==cw){cw=W;bd();L("🛒 DMS: новый ассортимент и склад","g");seq([660,990,1320],"triangle")}
+const x=calc();S.b=Math.min(1e300,S.b-(x.lt+x.ib)*dt);S.btc=Math.min(1e300,S.btc+x.bt*dt);S.mb+=x.bt*dt;if(S.b<0){const q=Math.min(S.btc,-S.b/S.bp);S.btc-=q;S.b=Math.max(0,S.b+q*S.bp)}S.t=Math.max(20,Math.min(105,S.t+x.net*dt));
+if(S.nv){const k=S.nv*Math.min(1,dt/15);S.nv-=k;S.bp*=Math.exp(k)}S.bp=Math.max(2e4,Math.min(25e4,S.bp*(1+((Math.random()-.5)*.04+(6e4-S.bp)/6e4*.01)*dt)));if(t>=S.nt)ne();if(t-pt>1e4){pp=S.bp;pt=t}
+for(const i in S.g){const g=S.g[i];if(g.n>0)g.c=Math.max(0,g.c-dt*(g.s?.08:.16)*(S.t>70?1.5:1))}
+if(!S.god)for(const i in S.g){const g=S.g[i];if(X[i].a&&g.n>0&&Math.random()<dt*g.n*5e-4*Math.max(0,(S.t-40)/10)*(2-g.c/100)){burn(i,"ВОЗГОРАНИЕ");break}}
+if(!S.god&&S.t>=90){S.bt+=dt;if(S.bt>=30){S.bt=0;burn()}}else S.bt=0;
+const h=S.t>=80,cr=h&&S.t>=90&&!S.god;if(h&&t-aw>(cr?1400:5e3)){aw=t;seq(cr?[1000,700,1000,700]:[880,660,880],"sawtooth",cr?.35:.25)}hw=h;if(x.ou&&!ow){seq([500,400,300,200],"sawtooth",.3);L("🌐 Интернет отключён — майнинг остановлен","r")}else if(!x.ou&&ow){seq([400,600,800,1000],"triangle");L("🌐 Интернет вернулся — майнинг идёт","g")}ow=x.ou;hum();upd(x)}
+const HX="0123456789abcdef";
+function hxt(){const p=hs>0?1:Math.min(.4,.03+Math.log10(1+HR)*.03);if(hs>0)hs--;hv=[...hv].map(c=>Math.random()<p?HX[16*Math.random()|0]:c).join("");$("hx").textContent="0x"+hv;$("mine").style.setProperty("--sp",(hs>0?.3:Math.max(.6,3-Math.log10(1+HR)*.4))+"s")}
+Q("button[data-t]").forEach(b=>b.onclick=()=>{Q('[data-g="'+b.dataset.g+'"]').forEach(e=>e.classList.toggle("on",e.dataset.t==b.dataset.t));b.dataset.t=="h"?seq([880,660,880,660]):snd(620,.05,"sine",.05);Q(".main")[0].scrollTop=0});
+$("mine").onclick=e=>{const v=ck(),el=$("mine"),r=el.getBoundingClientRect(),p=document.createElement("span");S.b=Math.min(1e300,S.b+v);hs=12;tap();
+p.className="pp";p.textContent="+"+f(v);p.style.left=(e.clientX-r.left-20)+"px";p.style.top=(e.clientY-r.top-20)+"px";el.appendChild(p);setTimeout(()=>p.remove(),800);upd()};
+$("blow").onclick=()=>{S.t=Math.max(20,S.t-4);snd(300,.35,"sawtooth",.04,120);upd()};
+$("uc").onclick=()=>{const p=clc();if(Number.isFinite(p)&&S.b>=p){S.b-=p;S.cl++;seq([600,800]);upd();sv()}};
+$("uo").onclick=()=>{const p=occ();if(Number.isFinite(p)&&S.b>=p){S.b-=p;S.oc++;seq([300,450,600]);L("🚀 Разгон: уровень "+S.oc,"g");upd();sv()}};
+$("ds").onclick=async e=>{const b=e.target.closest("button");if(!b||bz)return;const i=+b.dataset.i,p=gp(i),c=X[i];if(!Number.isFinite(p)||S.b<p||free()<c.s||SL(i)<1)return snd(150,.15,"sawtooth");
+bz=1;S.b-=p;upd();let k;try{k=await claim(i)}catch(e){k=-1}bz=0;if(k!=1){S.b+=p;L(k?"🛒 DMS: магазин недоступен, попробуйте ещё раз":"🛒 "+c.n+": успели раскупить!","r");seq([300,200],"sawtooth",.25);upd();return}
+S.q[i]=(S.q[i]||0)+1;S.dl.push({i,at:now()+c.d});L("🚚 DMS: "+c.n+" в пути ("+c.d/6e4+" мин)");seq([520,780]);upd();sv()};
+$("cs").onclick=e=>{const b=e.target.closest("button");if(!b)return;const j=+b.dataset.j,p=cpz(j);if(!Number.isFinite(p)||S.b<p)return snd(150,.15,"sawtooth");S.b-=p;S.k[j]++;seq([440,660]);upd();sv()};
+$("ru").onclick=()=>{const n=R[S.rm+1];if(!n||S.b<n.p)return snd(150,.15,"sawtooth");S.b-=n.p;S.rm++;L("🏠 Новое помещение: "+n.n+" ("+n.s+" слотов)","g");seq([440,660,880]);upd();sv()};
+Q("button[data-x]").forEach(b=>b.onclick=()=>{const a=b.dataset.x,p=a.slice(1)/100;
+if(a[0]=="b"){const m=S.b*p;if(!(m>=1))return snd(150,.15,"sawtooth");S.btc+=m*(1-xf(m))/S.bp;S.b-=m}
+else{const q=S.btc*p;if(!(q>0))return snd(150,.15,"sawtooth");S.b=Math.min(1e300,S.b+q*S.bp*(1-xf(q*S.bp)));S.btc-=q}a[0]=="s"?seq([880,1175,1760],"triangle"):snd(520,.1,"sine");upd();sv()});
+$("ms").onclick=e=>{const b=e.target.closest("button");if(!b||b.disabled)return;const i=b.closest(".it").dataset.i,g=S.g[i];
+if(b===b.parentNode.firstChild){if(S.b<wc(i))return snd(150,.15,"sawtooth");S.b-=wc(i);g.c=Math.min(100,g.c+5);snd(900,.1,"sine",.06,1400)}
+else{if(S.b<mc(i))return snd(150,.15,"sawtooth");S.b-=mc(i);g.rn=(g.rn||0)+g.n;L("🔧 "+X[i].n+" x"+g.n+" ушла к мастеру на 5 минут");g.n=0;g.c=100;g.r=now()+3e5;snd(200,.25,"square",.06,120)}
+bf();upd();sv()};
+$("rs").onclick=()=>{if(!rt){seq([700,500],"square",.2);$("rs").textContent="⚠️ Нажмите ещё раз для сброса";rt=setTimeout(()=>{rt=0;$("rs").textContent="🗑️ Сбросить прогресс"},4e3);return}
+clearTimeout(rt);rt=0;seq([400,300,200],"sawtooth");$("rs").textContent="🗑️ Сбросить прогресс";const m=S.mu,nm=S.nm;S=ns();S.mu=m;S.nm=nm;ls=-1;$("log").innerHTML="";nr();bd();bf();upd();sv();rlb();lbp(1)};
+$("mu").onclick=()=>{S.mu^=1;upd();sv();snd(600,.1,"sine")};
+$("ti").onclick=()=>{snd(900,.03,"triangle",.04);const t=now();cc=t-ct<1500?cc+1:1;ct=t;if(cc>=7){cc=0;$("pw").classList.add("on");$("pi").value="";$("pi").focus()}};
+const PH="fed4d850d0b66eb52f20de602f23ddeae6d981bae53f9528d21839c179bea94a",sha=async s=>[...new Uint8Array(await crypto.subtle.digest("SHA-256",new TextEncoder().encode(s)))].map(b=>b.toString(16).padStart(2,"0")).join("");
+$("pi").oninput=async e=>{const v=e.target.value.trim().toLowerCase();if(v.length<4)return;let h="";try{h=await sha("msim|"+v)}catch(x){}if(h===PH&&$("pw").classList.contains("on")){$("pw").classList.remove("on");$("pi").blur();$("dv").classList.add("on");S.dv=1;sv();rlb();seq([440,660,880,1320],"triangle");upd()}};
+$("px").onclick=()=>$("pw").classList.remove("on");
+$("pw").onclick=e=>{if(e.target===$("pw"))$("pw").classList.remove("on")};
+$("dv").onclick=e=>{const a=e.target.dataset.d;if(!a)return;
+if(a=="x")$("dv").classList.remove("on");
+else if(a=="m1")S.b=Math.min(1e300,S.b+1e6);else if(a=="m2")S.b=Math.min(1e300,S.b+1e10);else if(a=="cool")S.t=20;else if(a=="god")S.god^=1;
+else if(a=="fix")for(const i in S.g){S.g[i].n+=(S.g[i].rn||0);S.g[i].rn=0;S.g[i].c=100;S.g[i].r=0}
+else if(a=="all")X.forEach((c,i)=>{if(c.a)return;const g=S.g[i]||(S.g[i]=mk());g.c=(g.c*g.n+100)/(g.n+1);g.n++});
+else if(a=="dlv")S.dl.forEach(d=>d.at=0);
+else if(a=="rm")S.rm=Math.min(R.length-1,S.rm+1);
+snd(700,.1,"sine");bf();upd();sv()};
+$("farm").onclick=e=>{const b=e.target.closest("button");if(!b)return;const i=+b.dataset.s,g=S.g[i];if(!g||!g.n)return;const p=sp(i);S.b=Math.min(1e300,S.b+p);S.q[i]=Math.max(0,(S.q[i]||0)-1);g.n--;if(!g.n&&!g.rn)delete S.g[i];L("💸 Продана "+X[i].n+" за "+f(p)+" (50% цены)","g");snd(500,.12,"triangle");bf();upd();sv()};
+$("iu").onclick=()=>{const p=ic();if(!TT[S.ni+1]||S.b<p)return snd(150,.15,"sawtooth");S.b-=p;S.ni++;L("📶 Интернет: "+TT[S.ni],"g");seq([440,660,880]);upd();sv()};
+$("ur").onclick=()=>{const p=rc();if(S.ram>=6||S.b<p)return snd(150,.15,"sawtooth");S.b-=p;S.ram++;L("🧠 ОЗУ "+RM[S.ram]+": видеокарты работают быстрее","g");seq([500,700,900,1200],"square");upd();sv()};
+$("iv").onclick=()=>{const p=vc();if(S.vp>=3||S.b<p)return snd(150,.15,"sawtooth");S.b-=p;S.vp++;L("🔒 "+VP[S.vp]+": интернет быстрее","g");seq([660,880,1100]);upd();sv()};
+$("nw").onclick=()=>Q("nav [data-t=d],.sub [data-t=x]").forEach(b=>b.click());
+$("cs").innerHTML=C.map((c,j)=>`<div class=it><b>${c.e} ${c.n} <span class=n id=k${j}></span></b><button data-j="${j}"></button><small>❄️ −${c.c}°/с</small></div>`).join("");
+Q("[data-p]").forEach(h=>IMG[h.dataset.p]&&h.insertAdjacentHTML("afterbegin",'<img class=hd src="'+IMG[h.dataset.p]+'" alt="">'));
+IMG.card&&($("ci").innerHTML='<img src="'+IMG.card+'" alt="">');
+cw=Math.floor(now()/6e5);bd();bf();hxt();nr();upd();setInterval(tick,200);setInterval(sv,5000);setInterval(hxt,70);
+addEventListener("pagehide",sv);document.addEventListener("visibilitychange",sv);
+$("nm").value=S.nm||"";rlb();
+$("nb").onclick=()=>{const v=$("nm").value.trim().slice(0,16);if(!v)return snd(150,.15,"sawtooth");S.nm=v;sv();seq([660,880]);rlb();lbp(1)};
+setInterval(lbp,2e4);
+document.addEventListener("click",e=>{if(e.target.closest&&e.target.closest("button"))snd(1000,.025,"square",.03)},true);
+(async()=>{try{const[d,u]=await Promise.all([claude.use("db"),claude.use("user")]);UID=u&&await u.id();DB=UID?d:null}catch(e){DB=null}
+if(DB){ssub();DB.collection("lb").orderBy("s","desc").limit(20).onSnapshot(q=>{LB=q.docs.map(d=>({id:d.id,...d.data()}));rlb()},()=>{});lbp(1)}rlb();upd()})();
+</script></body></html>
